@@ -39,9 +39,11 @@
     photos.forEach(p => p.classList.add('visible'));
   }
 
-  // Parallax suave nas imagens de fundo
-  const layers = [...document.querySelectorAll('.parallax')];
-  if (layers.length && !reduce.matches) {
+  // Parallax suave nas imagens de fundo: só no computador (no celular a rolagem é do sistema e o efeito tremeria)
+  const layers = [...document.querySelectorAll('.parallax')].filter(el => el.offsetParent !== null);
+  const desktop = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 851px)').matches;
+  if (layers.length && desktop && !reduce.matches) {
+    layers.forEach(el => { el.style.willChange = 'transform'; });
     let ticking = false;
     const update = () => {
       ticking = false;

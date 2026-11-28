@@ -157,3 +157,72 @@ input,textarea{border-width:1.5px;border-color:var(--card-border)}
 .dashboard-controls button{border:1.5px solid var(--card-border);background:var(--surface)}
 .dashboard-controls button[aria-pressed=true]{border-color:var(--text)}
 .steps-mini li,.feature-copy li{border-top-color:var(--line)}
+
+/* ===== v7 — desempenho: animações só com transform/opacity, nada de desfoque ao vivo, pausa fora da tela ===== */
+/* topo: imagem estática leve + camada SVG só com o que se move, alinhada à imagem (mesmo corte e mesma entrada) */
+.hero-photo picture{display:block;width:100%;height:100%}
+.hero-photo img{filter:none}
+/* camada animada: mesma proporção e corte da imagem (object-fit:cover), animada só com transform/opacity */
+.hero-photo{container-type:size}
+.hero-fx{position:absolute;left:50%;top:50%;width:max(100cqw,calc(100cqh * 1100 / 688));aspect-ratio:1100/688;container-type:size;pointer-events:none;transform:translate(-50%,-50%) scale(1.06);transition:transform 1.6s var(--ease)}
+.js.loaded .hero-fx{transform:translate(-50%,-50%)}
+.hero-fx>*{position:absolute;display:block}
+.fx-star,.fx-dot{width:calc(var(--r) * 2);height:calc(var(--r) * 2);margin:calc(var(--r) * -1) 0 0 calc(var(--r) * -1);border-radius:50%}
+.fx-dot{left:0;top:0}
+.fx-ring{box-sizing:border-box;border-style:solid;border-radius:50%;opacity:0}
+.fx-lane{overflow:hidden;opacity:.8}
+.fx-lane i{position:absolute;left:0;right:0;top:-5.8182cqw;height:calc(100% + 5.8182cqw);background:linear-gradient(#c8fabf 43.75%,transparent 0) 0 0/100% var(--period) repeat-y;animation:fx-lane 1s linear infinite}
+@keyframes fx-lane{to{transform:translateY(17.0213%)}}
+.fx-streak{overflow:hidden;opacity:.9;transform-origin:0 50%}
+.fx-streak i{position:absolute;top:0;bottom:0;left:-27.2727cqw;width:calc(100% + 27.2727cqw);background:linear-gradient(90deg,#76f25f 13.3333%,transparent 0) 0 0/var(--tile) 100% repeat-x;animation:fx-streak 1.4s linear infinite}
+@keyframes fx-streak{to{transform:translateX(43.5269%)}}
+@keyframes fx-twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes fx-blink{0%,100%{opacity:1}50%{opacity:.1}}
+@keyframes fx-path1{0%{transform:translate(50cqw,23.0909cqw)}100%{transform:translate(50cqw,33.8182cqw)}}
+@keyframes fx-path2{0%{transform:translate(28.7273cqw,8.5455cqw)}45.151%{transform:translate(36cqw,8.5455cqw)}68.394%{transform:translate(37.8182cqw,11.8182cqw)}100%{transform:translate(42.9091cqw,11.8182cqw)}}
+@keyframes fx-path3{0%{transform:translate(26cqw,13.0364cqw)}48.513%{transform:translate(34.3636cqw,13.0364cqw)}60.978%{transform:translate(36.1818cqw,14.1818cqw)}100%{transform:translate(42.9091cqw,14.1818cqw)}}
+@keyframes fx-path4{0%{transform:translate(23.2727cqw,17.8727cqw)}47.351%{transform:translate(32.7273cqw,17.8727cqw)}58.113%{transform:translate(34.5455cqw,16.7273cqw)}100%{transform:translate(42.9091cqw,16.7273cqw)}}
+@keyframes fx-path5{0%{transform:translate(20.5455cqw,22.3636cqw)}43.416%{transform:translate(31.0909cqw,22.3636cqw)}58.83%{transform:translate(32.9091cqw,19.0909cqw)}100%{transform:translate(42.9091cqw,19.0909cqw)}}
+@keyframes fx-path6{0%{transform:translate(71.2727cqw,8.5455cqw)}45.151%{transform:translate(64cqw,8.5455cqw)}68.394%{transform:translate(62.1818cqw,11.8182cqw)}100%{transform:translate(57.0909cqw,11.8182cqw)}}
+@keyframes fx-path7{0%{transform:translate(74cqw,13.0364cqw)}48.513%{transform:translate(65.6364cqw,13.0364cqw)}60.978%{transform:translate(63.8182cqw,14.1818cqw)}100%{transform:translate(57.0909cqw,14.1818cqw)}}
+@keyframes fx-path8{0%{transform:translate(76.7273cqw,17.8727cqw)}47.351%{transform:translate(67.2727cqw,17.8727cqw)}58.113%{transform:translate(65.4545cqw,16.7273cqw)}100%{transform:translate(57.0909cqw,16.7273cqw)}}
+@keyframes fx-path9{0%{transform:translate(79.4545cqw,22.3636cqw)}43.416%{transform:translate(68.9091cqw,22.3636cqw)}58.83%{transform:translate(67.0909cqw,19.0909cqw)}100%{transform:translate(57.0909cqw,19.0909cqw)}}
+@media(prefers-reduced-motion:reduce){.hero-fx{display:none}}
+@supports not (width:1cqw){.hero-fx{display:none}}
+
+/* sem desfoque de fundo ao vivo (os painéis já são quase opacos) */
+.float-card,.flow-board,.topbar,.trust-strip{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* sem camadas 3D/GPU permanentes que não são mais usadas */
+.solution-card,.dashboard-stage,.ai-band-img,.cta-img{will-change:auto}
+.solution-card,.dashboard-stage{transform-style:flat}
+.tilt-wrap{perspective:none}
+
+/* fora da tela, tudo parado */
+.anim-off,.anim-off *,.anim-off *::before,.anim-off *::after{animation-play-state:paused!important}
+
+/* pacote do fluxo: anda com transform em vez de "left" (não recalcula o layout a cada quadro) */
+.flow-steps{container-type:inline-size}
+@supports (width:1cqw){
+  .packet{animation-name:packet-x}
+  @keyframes packet-x{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(84cqw);opacity:0}}
+}
+/* linha de leitura do documento: transform em vez de "top" */
+.v-doc{container-type:size}
+@supports (height:1cqh){
+  .v-doc .scan{top:0;animation-name:doc-scan-y}
+  @keyframes doc-scan-y{0%,100%{transform:translateY(4cqh)}50%{transform:translateY(94cqh)}}
+}
+/* brilho que corre no trilho do fluxo: transform em vez de background-position */
+.rail-line{overflow:hidden}
+.rail-line i{right:auto;width:40%;background:linear-gradient(90deg,transparent,var(--cyan),transparent);background-size:100% 100%;animation:rail-x 2.6s linear infinite}
+@keyframes rail-x{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+/* pontos "ao vivo": anel com transform/opacity em vez de box-shadow animado */
+.live-dot{position:relative;animation:none;box-shadow:none}
+.live-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:dot-ring 2s ease-out infinite}
+@keyframes dot-ring{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}
+.direct-contact a::before{box-shadow:none;animation:dot-fade 2s ease-in-out infinite}
+@keyframes dot-fade{50%{opacity:.4}}
+/* cabeçalho cabe em celulares estreitos (375px e 320px) sem empurrar a página para o lado */
+@media(max-width:480px){.topbar{gap:10px;padding-inline:16px}.nav-cta{padding:10px 12px;font-size:12px}.nav-cta span{display:none}}
+@media(max-width:360px){.topbar{gap:8px;padding-inline:14px}.topbar .logo-link img,.topbar.scrolled .logo-link img{height:17px}.nav-cta{padding:9px 10px;font-size:11px}}

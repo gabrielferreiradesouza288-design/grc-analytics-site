@@ -34,7 +34,7 @@ const carousel = document.querySelector('.hero-art');
 const slides = [...document.querySelectorAll('.dash-window')];
 const tabs = [...document.querySelectorAll('[data-slide]')];
 const pause = document.querySelector('.pause-button');
-let current = 0, paused = motion.matches, timer, hovering = false;
+let current = 0, paused = motion.matches, timer, hovering = false, inView = true;
 function showSlide(index) {
   current = index;
   slides.forEach((slide, i) => {
@@ -59,7 +59,7 @@ function updateTimer() {
   clearInterval(timer);
   pause.textContent = paused ? '▷' : 'Ⅱ';
   pause.setAttribute('aria-label', paused ? 'Iniciar alternância automática' : 'Pausar alternância automática');
-  const running = !paused && !hovering && !document.hidden && !carousel.contains(document.activeElement);
+  const running = !paused && !hovering && inView && !document.hidden && !carousel.contains(document.activeElement);
   carousel.classList.toggle('autoplay', running);
   if (running) {
     restartTabTimer();
@@ -74,6 +74,7 @@ carousel.addEventListener('focusin', updateTimer);
 carousel.addEventListener('focusout', () => setTimeout(updateTimer, 0));
 document.addEventListener('visibilitychange', updateTimer);
 motion.addEventListener('change', () => { paused = motion.matches; updateTimer(); });
+if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; updateTimer(); }).observe(carousel);
 showSlide(0); updateTimer();
 
 // Keep the native POST as a fallback when JavaScript is unavailable.
@@ -126,16 +127,6 @@ motionSurfaces.forEach(element => {
   element.addEventListener('focusin', () => playDetail(element));
   element.addEventListener('pointerdown', event => {
     if (event.pointerType === 'touch') playDetail(element);
-  });
-  let frame;
-  element.addEventListener('pointermove', event => {
-    if (motion.matches || !finePointer.matches) return;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const rect = element.getBoundingClientRect();
-      element.style.setProperty('--pointer-x', `${event.clientX - rect.left}px`);
-      element.style.setProperty('--pointer-y', `${event.clientY - rect.top}px`);
-    });
   });
 });
 if ('IntersectionObserver' in window) {
@@ -229,52 +220,52 @@ function moveIndicator(link) {
   indicator.style.setProperty('--w', `${link.offsetWidth}px`);
   indicator.style.setProperty('--o', 1);
 }
-let ticking = false;
+// A rolagem só lê valores guardados: nada de medir o layout a cada quadro.
+const whatsFloat = document.querySelector('.whats-float');
+let ticking = false, maxScroll = 1, sectionTops = [], lastScrolled = null, lastShow = null, lastActive;
+function measure() {
+  maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  sectionTops = sectionsById.map(s => s.getBoundingClientRect().top + scrollY);
+}
 function onScroll() {
   ticking = false;
-  const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
-  topbar.classList.toggle('scrolled', y > 40);
-  progress.style.setProperty('--progress', max > 0 ? (y / max).toFixed(4) : 0);
-  document.querySelector('.whats-float')?.classList.toggle('show', y > innerHeight * .6);
+  const y = scrollY;
+  const scrolled = y > 40;
+  if (scrolled !== lastScrolled) { topbar.classList.toggle('scrolled', scrolled); lastScrolled = scrolled; }
+  progress.style.setProperty('--progress', Math.min(1, y / maxScroll).toFixed(4));
+  const show = y > innerHeight * .6;
+  if (whatsFloat && show !== lastShow) { whatsFloat.classList.toggle('show', show); lastShow = show; }
   let active = null;
-  sectionsById.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) active = navLinks[i]; });
-  navLinks.forEach(a => a.classList.toggle('current', a === active));
-  moveIndicator(active);
+  const line = y + innerHeight * .4;
+  sectionTops.forEach((top, i) => { if (top < line) active = navLinks[i]; });
+  if (active !== lastActive) {
+    navLinks.forEach(a => a.classList.toggle('current', a === active));
+    moveIndicator(active); lastActive = active;
+  }
 }
-addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive: true});
-addEventListener('resize', onScroll);
-onScroll();
+const requestScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+addEventListener('scroll', requestScroll, {passive: true});
+if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); requestScroll(); }).observe(document.body);
+addEventListener('resize', () => { measure(); requestScroll(); });
+addEventListener('load', () => { measure(); requestScroll(); });
+measure(); onScroll();
 
-// Luz que segue o cursor no hero + inclinação 3D do dashboard
-const hero = document.querySelector('.hero');
-const stage = document.querySelector('.dashboard-stage');
-if (finePointer.matches && !motion.matches) {
-  hero.addEventListener('pointermove', e => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty('--gx', `${e.clientX - r.left}px`);
-    hero.style.setProperty('--gy', `${e.clientY - r.top}px`);
-  });
-  const art = document.querySelector('.hero-art');
-  art.addEventListener('pointermove', e => {
-    const r = stage.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    stage.style.setProperty('--ry', `${(px - .5) * 7}deg`);
-    stage.style.setProperty('--rx', `${(.5 - py) * 6}deg`);
-    stage.style.setProperty('--sx', `${px * 100}%`);
-    stage.style.setProperty('--sy', `${py * 100}%`);
-  });
-  art.addEventListener('pointerleave', () => { stage.style.setProperty('--rx', '0deg'); stage.style.setProperty('--ry', '0deg'); });
-
-  // Inclinação sutil nos cartões
-  document.querySelectorAll('.solution-card').forEach(card => {
-    card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 6}deg`);
-      card.style.setProperty('--rx', `${(.5 - (e.clientY - r.top) / r.height) * 6}deg`);
+// Animações fora da tela ficam pausadas (CSS e SVG), e voltam ao entrar na tela.
+(function pauseOffscreen() {
+  if (!('IntersectionObserver' in window)) return;
+  const zones = document.querySelectorAll('.hero-visual, .trust-strip, .ai-section, .chatbot, .feature, .integration, .bi-section, .contact');
+  const io = new IntersectionObserver(entries => entries.forEach(entry => {
+    const off = !entry.isIntersecting;
+    entry.target.classList.toggle('anim-off', off);
+    entry.target.querySelectorAll('svg').forEach(svg => {
+      if (typeof svg.pauseAnimations !== 'function') return;
+      off || motion.matches ? svg.pauseAnimations() : svg.unpauseAnimations();
     });
-    card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
-  });
+  }), {rootMargin: '120px 0px'});
+  zones.forEach(zone => io.observe(zone));
+})();
 
+if (finePointer.matches && !motion.matches) {
   // Botões magnéticos
   document.querySelectorAll('.magnetic').forEach(btn => {
     btn.addEventListener('pointermove', e => {
@@ -294,84 +285,3 @@ if (phone) phone.addEventListener('input', () => {
     : d.length > 2 ? d.replace(/(\d{2})(\d{0,5})/, '($1) $2')
     : d.replace(/(\d{0,2})/, d ? '($1' : '');
 });
-
-// Fundo animado em toda a página: rede de dados com pulsos e parallax
-(function backgroundNetwork() {
-  const canvas = document.querySelector('.bg-canvas');
-  if (!canvas || motion.matches) return;
-  const ctx = canvas.getContext('2d');
-  const small = matchMedia('(max-width: 850px)').matches;
-  const frameGap = small ? 1000 / 30 : 0;
-  const linkDist = small ? 110 : 150;
-  let w, h, dpr, points = [], pulses = [], raf, last = 0, lastW = 0;
-  const pointer = {x: -999, y: -999};
-  function resize(force) {
-    const nw = innerWidth, nh = innerHeight;
-    if (!force && nw === lastW && Math.abs(nh - h) < 150) return; // evita recalcular com a barra do celular
-    lastW = nw; w = nw; h = nh;
-    dpr = Math.min(devicePixelRatio || 1, small ? 1.5 : 2);
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.round(Math.max(26, Math.min(small ? 38 : 80, w * h / 17000)));
-    points = Array.from({length: count}, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22,
-      z: Math.random() * .8 + .2, r: Math.random() * 1.3 + .5
-    }));
-  }
-  function spawnPulse(list) {
-    if (pulses.length > (small ? 3 : 6) || !list.length) return;
-    const [a, b] = list[(Math.random() * list.length) | 0];
-    pulses.push({a, b, t: 0, s: .012 + Math.random() * .01});
-  }
-  function draw(now) {
-    raf = requestAnimationFrame(draw);
-    if (frameGap && now - last < frameGap) return;
-    last = now;
-    ctx.clearRect(0, 0, w, h);
-    const scroll = scrollY;
-    const pos = points.map(p => {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < -20) p.x = w + 20; if (p.x > w + 20) p.x = -20;
-      if (p.y < -20) p.y = h + 20; if (p.y > h + 20) p.y = -20;
-      let y = (p.y - scroll * p.z * .12) % (h + 40); if (y < -20) y += h + 40;
-      return {x: p.x, y, z: p.z, r: p.r};
-    });
-    const links = [];
-    for (let i = 0; i < pos.length; i++) {
-      const a = pos[i];
-      for (let j = i + 1; j < pos.length; j++) {
-        const b = pos[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.sqrt(dx * dx + dy * dy);
-        if (d < linkDist) {
-          const alpha = (1 - d / linkDist) * .2 * Math.min(a.z, b.z) * 1.4;
-          ctx.strokeStyle = `rgba(57,255,20,${alpha})`; ctx.lineWidth = .7;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          links.push([i, j]);
-        }
-      }
-      const pd = Math.hypot(a.x - pointer.x, a.y - pointer.y);
-      if (pd < 180) { ctx.strokeStyle = `rgba(57,255,20,${(1 - pd / 180) * .5})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke(); }
-      ctx.fillStyle = `rgba(57,255,20,${.35 + a.z * .55})`;
-      ctx.beginPath(); ctx.arc(a.x, a.y, a.r * (.6 + a.z * .6), 0, 6.283); ctx.fill();
-    }
-    if (Math.random() < (small ? .03 : .06)) spawnPulse(links);
-    pulses = pulses.filter(p => {
-      p.t += p.s;
-      const a = pos[p.a], b = pos[p.b];
-      if (!a || !b) return false;
-      if (p.t >= 1 || Math.hypot(a.x - b.x, a.y - b.y) > linkDist * 1.2) return false;
-      const x = a.x + (b.x - a.x) * p.t, y = a.y + (b.y - a.y) * p.t;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, 8);
-      g.addColorStop(0, 'rgba(172,245,159,.95)'); g.addColorStop(1, 'rgba(57,255,20,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 8, 0, 6.283); ctx.fill();
-      return true;
-    });
-  }
-  resize(true); raf = requestAnimationFrame(draw);
-  addEventListener('resize', () => resize(false));
-  addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; }, {passive: true});
-  addEventListener('pointerdown', e => { pointer.x = e.clientX; pointer.y = e.clientY; }, {passive: true});
-  document.addEventListener('pointerleave', () => { pointer.x = pointer.y = -999; });
-  addEventListener('touchend', () => setTimeout(() => { pointer.x = pointer.y = -999; }, 600), {passive: true});
-  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(draw); });
-})();
