@@ -91,3 +91,18 @@
     }, {threshold: .3}).observe(chat);
   } else { running = true; play(); }
 })();
+
+// ===== Vídeo institucional do topo: capa com botão de play; controles do vídeo aparecem ao tocar =====
+(function () {
+  const box = document.querySelector('.hero-video');
+  if (!box) return;
+  const video = box.querySelector('video'), play = box.querySelector('.video-play');
+  video.removeAttribute('controls');                 // sem JS os controles nativos continuam disponíveis
+  const start = () => { video.controls = true; video.play().catch(() => {}); };
+  play.addEventListener('click', start);
+  video.addEventListener('click', () => { if (!video.controls) start(); });
+  video.addEventListener('play', () => box.classList.add('playing'));
+  video.addEventListener('ended', () => { box.classList.remove('playing'); video.controls = false; video.currentTime = 0; video.load(); });
+  // ao sair da tela, pausa (não fica tocando som sem ninguém ver)
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting && !video.paused) video.pause(); }, {threshold: .2}).observe(box);
+})();
