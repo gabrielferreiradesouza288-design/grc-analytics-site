@@ -252,3 +252,8 @@ input,textarea{border-width:1.5px;border-color:var(--card-border)}
 @media(max-width:480px){.hero-visual{padding:14px;border-radius:14px}.video-play{width:64px;height:64px;margin:-32px 0 0 -32px}}
 @media(prefers-reduced-motion:reduce){.video-play::before{animation:none}}
 .hero-visual .fc-clock{align-self:flex-end}
+
+/* ===== v8.1 — só o vídeo: sem imagem nem painel escuro atrás ===== */
+.hero-visual{background:none;box-shadow:none;padding:0;border-radius:0;overflow:visible}
+@media(min-width:851px){.hero-visual{padding:0;max-width:960px}}
+@media(max-width:850px){.hero-visual{padding:0}}
