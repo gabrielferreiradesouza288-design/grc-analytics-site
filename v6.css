@@ -257,3 +257,9 @@ input,textarea{border-width:1.5px;border-color:var(--card-border)}
 .hero-visual{background:none;box-shadow:none;padding:0;border-radius:0;overflow:visible}
 @media(min-width:851px){.hero-visual{padding:0;max-width:960px}}
 @media(max-width:850px){.hero-visual{padding:0}}
+
+/* ===== v8.2 — topo: apenas o vídeo, centralizado abaixo do texto ===== */
+.hero-visual{display:flex;justify-content:center;grid-template-columns:none}
+.hero-video{width:min(360px,100%)}
+@media(min-width:851px){.hero-visual{max-width:none;padding-bottom:0}}
+@media(max-width:850px){.hero-video{width:min(340px,100%)}}
