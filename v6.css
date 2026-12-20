@@ -265,3 +265,17 @@ input,textarea{border-width:1.5px;border-color:var(--card-border)}
 @media(max-width:850px){.hero-video{width:min(340px,100%)}}
 /* play no espaço livre da capa, sem cobrir o robô nem o texto */
 .video-play{top:75%}
+
+/* ===== v9 — telas reais do Power BI no carrossel + agente de IA no WhatsApp ===== */
+.dash-shot{padding:20px 20px 18px}
+.dash-shot .dash-head{margin-bottom:14px}
+.dash-shot .dash-head>span{white-space:normal;text-align:right}
+.bi-shot{display:block;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#000;line-height:0;cursor:zoom-in}
+.bi-shot img{display:block;width:100%;height:auto;aspect-ratio:1291/727;transition:transform .5s var(--ease)}
+.bi-shot:hover img{transform:scale(1.015)}
+.bi-shot:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:480px){.dash-shot{padding:12px}.dash-shot .dash-head>span{display:none}}
+/* conversa do agente: negrito normal (o estilo antigo transformava <b> em número) e mini gráfico */
+.agent-chat .bubble.out b{display:inline;width:auto;height:auto;margin:0;border-radius:0;background:none;color:inherit;font-size:inherit;font-weight:800}
+.agent-chat .mchart{display:flex;align-items:flex-end;gap:4px;height:34px;margin:8px 0 2px;padding:0 2px}
+.agent-chat .mchart i{flex:1;height:var(--h);border-radius:3px 3px 0 0;background:linear-gradient(#a6f59a,#3ddc28)}
