@@ -34,7 +34,7 @@ const carousel = document.querySelector('.hero-art');
 const slides = [...document.querySelectorAll('.dash-window')];
 const tabs = [...document.querySelectorAll('[data-slide]')];
 const pause = document.querySelector('.pause-button');
-let current = 0, paused = motion.matches, timer, hovering = false, inView = true;
+let current = 0, paused = false, timer, inView = true;
 function showSlide(index) {
   current = index;
   slides.forEach((slide, i) => {
@@ -59,21 +59,16 @@ function updateTimer() {
   clearInterval(timer);
   pause.textContent = paused ? '▷' : 'Ⅱ';
   pause.setAttribute('aria-label', paused ? 'Iniciar alternância automática' : 'Pausar alternância automática');
-  const running = !paused && !hovering && inView && !document.hidden && !carousel.contains(document.activeElement);
+  const running = !paused && inView && !document.hidden;
   carousel.classList.toggle('autoplay', running);
   if (running) {
     restartTabTimer();
-    timer = setInterval(() => showSlide((current + 1) % slides.length), 6500);
+    timer = setInterval(() => showSlide((current + 1) % slides.length), 5000);
   }
 }
-tabs.forEach((tab, i) => tab.addEventListener('click', () => { showSlide(i); paused = true; updateTimer(); }));
+tabs.forEach((tab, i) => tab.addEventListener('click', () => { showSlide(i); updateTimer(); }));
 pause.addEventListener('click', () => { paused = !paused; updateTimer(); });
-carousel.addEventListener('mouseenter', () => { hovering = true; updateTimer(); });
-carousel.addEventListener('mouseleave', () => { hovering = false; updateTimer(); });
-carousel.addEventListener('focusin', updateTimer);
-carousel.addEventListener('focusout', () => setTimeout(updateTimer, 0));
 document.addEventListener('visibilitychange', updateTimer);
-motion.addEventListener('change', () => { paused = motion.matches; updateTimer(); });
 if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; updateTimer(); }).observe(carousel);
 showSlide(0); updateTimer();
 
