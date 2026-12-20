@@ -63,7 +63,7 @@ function updateTimer() {
   carousel.classList.toggle('autoplay', running);
   if (running) {
     restartTabTimer();
-    timer = setInterval(() => showSlide((current + 1) % slides.length), 5000);
+    timer = setInterval(() => showSlide((current + 1) % slides.length), 3000);
   }
 }
 tabs.forEach((tab, i) => tab.addEventListener('click', () => { showSlide(i); updateTimer(); }));
