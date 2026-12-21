@@ -106,7 +106,7 @@ form.addEventListener('submit', async event => {
 });
 
 // Decorative sequences run on entry/interaction, then settle instead of looping forever.
-const motionSurfaces = [...document.querySelectorAll('.solution-card, .feature-visual')];
+const motionSurfaces = [...document.querySelectorAll('.solution-card')];
 const motionTimers = new WeakMap();
 function playDetail(element) {
   if (motion.matches || document.hidden) return;
@@ -131,50 +131,6 @@ if ('IntersectionObserver' in window) {
   }), {threshold:.35});
   motionSurfaces.forEach(element => detailObserver.observe(element));
 }
-const flowVisual = document.querySelector('.feature-visual');
-const flowSteps = [...document.querySelectorAll('.feature-copy li')];
-const signals = [...flowVisual.querySelectorAll('.signal')].map((signal, index) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = signal.className;
-  button.textContent = signal.textContent;
-  button.setAttribute('aria-label', flowSteps[index].textContent.trim());
-  button.setAttribute('aria-pressed', 'false');
-  flowSteps[index].id = `flow-step-${index + 1}`;
-  button.setAttribute('aria-controls', flowSteps[index].id);
-  signal.replaceWith(button);
-  return button;
-});
-const svgNS = 'http://www.w3.org/2000/svg';
-const flowLinks = document.createElementNS(svgNS, 'svg');
-flowLinks.setAttribute('class', 'flow-links');
-flowLinks.setAttribute('viewBox', '0 0 100 100');
-flowLinks.setAttribute('aria-hidden', 'true');
-flowLinks.setAttribute('focusable', 'false');
-const linkLines = signals.map(() => {
-  const line = document.createElementNS(svgNS, 'line');
-  line.setAttribute('x1', '50'); line.setAttribute('y1', '50');
-  flowLinks.append(line); return line;
-});
-flowVisual.prepend(flowLinks);
-function positionFlowLinks() {
-  const box = flowVisual.getBoundingClientRect();
-  if (!box.width) return;
-  signals.forEach((signal, index) => {
-    const point = signal.getBoundingClientRect();
-    linkLines[index].setAttribute('x2', ((point.left + point.width / 2 - box.left) / box.width * 100).toFixed(2));
-    linkLines[index].setAttribute('y2', ((point.top + point.height / 2 - box.top) / box.height * 100).toFixed(2));
-  });
-}
-if ('ResizeObserver' in window) new ResizeObserver(positionFlowLinks).observe(flowVisual);
-else window.addEventListener('resize', positionFlowLinks);
-positionFlowLinks();
-signals.forEach((signal, index) => signal.addEventListener('click', () => {
-  signals.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
-  flowSteps.forEach((item, i) => item.classList.toggle('flow-selected', i === index));
-  linkLines.forEach((line, i) => line.classList.toggle('active', i === index));
-  playDetail(flowVisual);
-}));
 function stopDetails() {
   motionSurfaces.forEach(element => { clearTimeout(motionTimers.get(element)); element.classList.remove('motion-playing'); });
 }
@@ -232,7 +188,8 @@ function onScroll() {
   if (whatsFloat && show !== lastShow) { whatsFloat.classList.toggle('show', show); lastShow = show; }
   let active = null;
   const line = y + innerHeight * .4;
-  sectionTops.forEach((top, i) => { if (top < line) active = navLinks[i]; });
+  let maior = -1;   // vale a seção mais abaixo na página, não a última do menu
+  sectionTops.forEach((top, i) => { if (top < line && top > maior) { maior = top; active = navLinks[i]; } });
   if (active !== lastActive) {
     navLinks.forEach(a => a.classList.toggle('current', a === active));
     moveIndicator(active); lastActive = active;

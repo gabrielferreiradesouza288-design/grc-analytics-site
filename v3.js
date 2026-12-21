@@ -106,3 +106,43 @@
   // ao sair da tela, pausa (não fica tocando som sem ninguém ver)
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { if (!e.isIntersecting && !video.paused) video.pause(); }, {threshold: .2}).observe(box);
 })();
+
+// ===== v10: títulos entram palavra por palavra =====
+(function () {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('kw-on'); io.unobserve(e.target); } }), {threshold: .3});
+  document.querySelectorAll('main h2').forEach(t => {
+    let i = 0;
+    const walker = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), nos = [];
+    while (walker.nextNode()) nos.push(walker.currentNode);
+    nos.forEach(no => {
+      const f = document.createDocumentFragment();
+      no.textContent.split(/(\s+)/).forEach(p => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { f.append(p); return; }
+        const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--wi', i++); s.textContent = p; f.append(s);
+      });
+      no.replaceWith(f);
+    });
+    t.classList.add('kw'); io.observe(t);
+  });
+})();
+
+// ===== v10: "Como funciona" em três cenas, junto com a lista ao lado =====
+(function () {
+  const palco = document.querySelector('.flow3');
+  if (!palco) return;
+  const botoes = [...palco.querySelectorAll('.flow3-nav button')], itens = [...document.querySelectorAll('.feature-copy li')];
+  let atual = 0, timer, visivel = false;
+  function cena(i) {
+    atual = i; palco.dataset.cena = i;
+    botoes.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+    itens.forEach((l, n) => l.classList.toggle('flow-selected', n === i));
+  }
+  function ciclo() { clearInterval(timer); if (visivel && !document.hidden) timer = setInterval(() => cena((atual + 1) % 3), 3600); }
+  botoes.forEach((b, i) => b.addEventListener('click', () => { cena(i); ciclo(); }));
+  itens.forEach((l, i) => l.addEventListener('click', () => { cena(i); ciclo(); }));
+  cena(0);
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { visivel = e.isIntersecting; ciclo(); }, {threshold: .25}).observe(palco);
+  document.addEventListener('visibilitychange', ciclo);
+})();
