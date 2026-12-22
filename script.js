@@ -173,8 +173,8 @@ function moveIndicator(link) {
   indicator.style.setProperty('--o', 1);
 }
 // A rolagem só lê valores guardados: nada de medir o layout a cada quadro.
-const whatsFloat = document.querySelector('.whats-float');
-let ticking = false, maxScroll = 1, sectionTops = [], lastScrolled = null, lastShow = null, lastActive;
+
+let ticking = false, maxScroll = 1, sectionTops = [], lastScrolled = null, lastActive;
 function measure() {
   maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
   sectionTops = sectionsById.map(s => s.getBoundingClientRect().top + scrollY);
@@ -185,8 +185,8 @@ function onScroll() {
   const scrolled = y > 40;
   if (scrolled !== lastScrolled) { topbar.classList.toggle('scrolled', scrolled); lastScrolled = scrolled; }
   progress.style.setProperty('--progress', Math.min(1, y / maxScroll).toFixed(4));
-  const show = y > innerHeight * .6;
-  if (whatsFloat && show !== lastShow) { whatsFloat.classList.toggle('show', show); lastShow = show; }
+
+
   let active = null;
   const line = y + innerHeight * .4;
   let maior = -1;   // vale a seção mais abaixo na página, não a última do menu

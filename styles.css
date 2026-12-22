@@ -202,8 +202,8 @@ footer{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
 .footer-nav a:hover{color:var(--cyan)}
 
 /* WhatsApp flutuante */
-.whats-float{position:fixed;right:24px;bottom:24px;z-index:30;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--cyan);color:#0e0f12;box-shadow:0 10px 30px #dfe3e840;transform:scale(0);transition:transform .5s var(--ease),box-shadow .3s}
-.whats-float.show{transform:scale(1)}
+.whats-float{position:fixed;right:24px;bottom:24px;z-index:30;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--cyan);color:#0e0f12;box-shadow:0 10px 30px #dfe3e840;transform:none;transition:transform .5s var(--ease),box-shadow .3s}
+
 .whats-float:hover{transform:scale(1.08);box-shadow:0 14px 40px #dfe3e870}
 .whats-float svg{width:28px;height:28px}
 .whats-float::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--cyan);animation:ripple 2.6s ease-out infinite}
