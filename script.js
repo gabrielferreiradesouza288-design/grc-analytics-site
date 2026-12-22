@@ -87,15 +87,16 @@ form.addEventListener('submit', async event => {
   status.classList.remove('error');
   status.textContent = 'Enviando sua mensagem com segurança…';
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  const timeout = setTimeout(() => controller.abort(), 30000);
   try {
-    const response = await fetch('https://formsubmit.co/ajax/gabrielferreiradesouza288@gmail.com', {
-      method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+    // Google Apps Script (planilha + e-mail). Texto simples evita a checagem prévia de CORS, que o Google não responde.
+    const response = await fetch(form.getAttribute("action"), {
+      method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
       body: JSON.stringify(Object.fromEntries(new FormData(form))), signal: controller.signal
     });
     const result = await response.json();
-    if (!response.ok || !(result.success === true || result.success === 'true')) throw new Error('Submission rejected');
-    status.textContent = 'Mensagem recebida pelo serviço de envio. Obrigado pelo contato!';
+    if (!response.ok || result.success !== true) throw new Error('Submission rejected');
+    status.textContent = 'Mensagem recebida. Obrigado pelo contato! Nossa equipe vai responder em breve.';
     form.reset();
   } catch (error) {
     status.classList.add('error');
